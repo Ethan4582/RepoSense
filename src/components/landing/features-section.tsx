@@ -5,6 +5,7 @@ import { cn } from '~/lib/utils';
 
 // Clear isometric background pattern
 function IsometricPattern() {
+  const patternId = React.useId();
   return (
     <svg
       className="absolute inset-0 size-full pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity duration-300"
@@ -14,7 +15,7 @@ function IsometricPattern() {
     >
       <defs>
         <pattern
-          id="feat-iso-grid"
+          id={patternId}
           width="48"
           height="27.712"
           patternUnits="userSpaceOnUse"
@@ -28,7 +29,7 @@ function IsometricPattern() {
           />
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill="url(#feat-iso-grid)" />
+      <rect width="100%" height="100%" fill={`url(#${patternId})`} />
     </svg>
   );
 }
@@ -38,8 +39,8 @@ function VisualVersions() {
   return (
     <div className="relative size-full flex items-center justify-center overflow-hidden">
       <svg
-        viewBox="0 0 280 160"
-        className="w-[240px] h-[140px]"
+        viewBox="0 0 280 176"
+        className="w-[88%] max-w-[330px] h-[88%]"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
@@ -75,7 +76,7 @@ function VisualVersions() {
 
         {/* Layer 1 - Top Live V14 (Blue Highlighted & Floating) */}
         <g className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
-          <g className="feature-accent">
+          <g className="feature-float">
             {/* 3D Slab Thickness */}
             <path
               d="M60 62 L60 70 L140 112 L220 70 L220 62 Z"
@@ -108,63 +109,26 @@ function VisualTrace() {
   return (
     <div className="relative size-full flex items-center justify-center overflow-hidden">
       <svg
-        viewBox="0 0 280 160"
-        className="w-[240px] h-[140px]"
+        viewBox="0 0 280 176"
+        className="w-[88%] max-w-[330px] h-[88%]"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Block helper path macro */}
-        {/* Stepped sequence of isometric blocks matching reference structure */}
-        {[
-          { x: 136, y: 34 },
-          { x: 154, y: 44 },
-          { x: 172, y: 54 },
-          { x: 154, y: 64 },
-          { x: 136, y: 74 },
-          { x: 100, y: 94 },
-          { x: 82, y: 104 },
-        ].map((pt, i) => (
-          <g key={i}>
-            <path
-              d={`M${pt.x} ${pt.y} l16 -9 l16 9 l-16 9 z`}
-              fill="#ffffff"
-              stroke="#0b0b0d"
-              strokeWidth="1.2"
-            />
-            <path
-              d={`M${pt.x} ${pt.y} v7 l16 9 l16 -9 v-7`}
-              fill="#ffffff"
-              stroke="#0b0b0d"
-              strokeWidth="1.2"
-            />
-            <path d={`M${pt.x + 16} ${pt.y + 9} v7`} stroke="#0b0b0d" strokeWidth="1.2" />
-          </g>
-        ))}
-
-        {/* Highlighted active blue block */}
-        <g className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
-          <g className="feature-accent">
-            <path
-              d="M118 84 l16 -9 l16 9 l-16 9 z"
-              fill="#2337ff"
-              stroke="#000000"
-              strokeWidth="1.25"
-            />
-            <path
-              d="M118 84 v9 l16 9 l16 -9 v-9"
-              fill="#1827b6"
-              stroke="#000000"
-              strokeWidth="1.25"
-            />
-            <path d="M134 93 v9" stroke="#000000" strokeWidth="1.25" />
+        {Array.from({ length: 6 }, (_, i) => {
+          const x = 42 + i * 33;
+          const y = 109 - i * 12;
+          return (
+            <g key={i} transform={`translate(${x} ${y})`}>
+              <path d="M-18 0v6L0 16l18-10V0" fill="#e5e5ea" stroke="#18181b" />
+              <path d="M-18 0 0-10 18 0 0 10Z" fill="white" stroke="#18181b" />
+            </g>
+          );
+        })}
+        <g transform="translate(42 106)">
+          <g className="feature-trace">
+            <BlueCube />
           </g>
         </g>
-
-        {/* Label */}
-        <text x="56" y="116" className="fill-[#8d8d95] font-mono text-[9px] tracking-wider select-none">
-          14 FILES · 2.4 S
-        </text>
-        <line x1="102" y1="113" x2="116" y2="98" stroke="#8d8d95" strokeWidth="0.75" strokeDasharray="1.5 2" />
       </svg>
     </div>
   );
@@ -175,8 +139,8 @@ function VisualCage() {
   return (
     <div className="relative size-full flex items-center justify-center overflow-hidden">
       <svg
-        viewBox="0 0 280 160"
-        className="w-[240px] h-[140px]"
+        viewBox="0 0 280 176"
+        className="w-[88%] max-w-[330px] h-[88%]"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
@@ -200,7 +164,7 @@ function VisualCage() {
 
         {/* Central blue agent cube */}
         <g className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
-          <g className="feature-accent">
+          <g className="feature-cage">
             {/* Top face */}
             <path
               d="M140 56 L168 70 L140 84 L112 70 Z"
@@ -234,8 +198,8 @@ function VisualApproval() {
   return (
     <div className="relative size-full flex items-center justify-center overflow-hidden">
       <svg
-        viewBox="0 0 280 160"
-        className="w-[240px] h-[140px]"
+        viewBox="0 0 280 176"
+        className="w-[88%] max-w-[330px] h-[88%]"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
@@ -270,232 +234,111 @@ function VisualApproval() {
           />
         </g>
 
-        {/* Approval Target Node (Right Blue block with floating Check Chip) */}
-        <g className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
-          <g className="feature-accent">
-            {/* Top face */}
-            <path
-              d="M160 102 L188 88 L216 102 L188 116 Z"
-              fill="#2337ff"
-              stroke="#000000"
-              strokeWidth="1.25"
-            />
-            {/* Left face */}
-            <path
-              d="M160 102 V124 L188 138 L216 124 V102"
-              fill="#1827b6"
-              stroke="#000000"
-              strokeWidth="1.25"
-            />
-            <path d="M188 116 V138" stroke="#000000" strokeWidth="1.25" />
-
-            {/* Floating Approval Tag / Checkmark Chip */}
-            <rect
-              x="172"
-              y="58"
-              width="18"
-              height="18"
-              rx="3"
-              fill="#ffffff"
-              stroke="#18181b"
-              strokeWidth="1.2"
-            />
-            <path
-              d="M176 67 L179 70 L186 63"
-              stroke="#2337ff"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <text x="195" y="71" className="fill-[#47474e] font-mono text-[9px] font-medium tracking-wider select-none">
-              APPROVED · 4 MIN
-            </text>
-          </g>
+        {/* Approval target and confirmation */}
+        <g>
+          {/* Top face */}
+          <path
+            d="M160 102 L188 88 L216 102 L188 116 Z"
+            fill="#2337ff"
+            stroke="#000000"
+            strokeWidth="1.25"
+          />
+          {/* Left face */}
+          <path
+            d="M160 102 V124 L188 138 L216 124 V102"
+            fill="#1827b6"
+            stroke="#000000"
+            strokeWidth="1.25"
+          />
+          <path d="M188 116 V138" stroke="#000000" strokeWidth="1.25" />
+        </g>
+        <g className="feature-float">
+          <rect
+            x="172"
+            y="58"
+            width="18"
+            height="18"
+            rx="3"
+            fill="#ffffff"
+            stroke="#18181b"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M176 67 L179 70 L186 63"
+            stroke="#2337ff"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <text x="195" y="71" className="fill-[#47474e] font-mono text-[9px] font-medium tracking-wider select-none">
+            APPROVED
+          </text>
         </g>
       </svg>
     </div>
   );
 }
 
-// Visual 5: Replay before you publish (bar stack comparing draft vs production)
+// One small cube works as both a trace marker and a region marker.
+function BlueCube() {
+  return (
+    <g stroke="#151536" strokeWidth="1" strokeLinejoin="round">
+      <path d="M-10-7 0-13 10-7 0-1Z" fill="#4757ff" />
+      <path d="M-10-7 0-1V7l-10-6Z" fill="#2337ff" />
+      <path d="M0-1 10-7v8L0 7Z" fill="#1827b6" />
+    </g>
+  );
+}
+
 function VisualReplay() {
   return (
-    <div className="relative size-full flex items-center justify-center overflow-hidden">
-      <svg
-        viewBox="0 0 280 160"
-        className="w-[240px] h-[140px]"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        {/* Baseline isometric grid floor guide */}
-        <line x1="90" y1="130" x2="210" y2="70" stroke="#d4d4d8" strokeWidth="0.75" strokeDasharray="2 2" />
-
-        {/* Back row: White production bars */}
-        {[
-          { x: 120, h: 40, yBase: 90 },
-          { x: 138, h: 52, yBase: 81 },
-          { x: 156, h: 62, yBase: 72 },
-          { x: 174, h: 48, yBase: 63 },
-          { x: 192, h: 36, yBase: 54 },
-        ].map((bar, i) => (
-          <g key={i} opacity="0.45">
-            <path
-              d={`M${bar.x} ${bar.yBase - bar.h} l10 -5 l10 5 l-10 5 z`}
-              fill="#ffffff"
-              stroke="#18181b"
-              strokeWidth="1"
-            />
-            <path
-              d={`M${bar.x} ${bar.yBase - bar.h} v${bar.h} l10 5 l10 -5 v-${bar.h}`}
-              fill="#f4f4f5"
-              stroke="#18181b"
-              strokeWidth="1"
-            />
-            <path d={`M${bar.x + 10} ${bar.yBase - bar.h + 5} v${bar.h}`} stroke="#18181b" strokeWidth="1" />
+    <svg viewBox="0 0 280 176" className="relative w-[88%] max-w-[330px] h-[88%]" fill="none">
+      {[
+        { x: 72, label: 'DRAFT', className: 'feature-draft' },
+        { x: 192, label: 'PUBLISHED', className: 'feature-published' },
+      ].map(({ x, label, className }) => (
+        <g key={label} transform={`translate(${x} 71)`}>
+          <path d="M-32 13 0-5 32 13 0 31Z" fill="#ececf0" stroke="#a1a1aa" />
+          <g className={className}>
+            <path d="M-28 0v8L0 24 28 8V0" fill="#e1e1e8" stroke="#18181b" />
+            <path d="M-28 0 0-16 28 0 0 16Z" fill="white" stroke="#18181b" />
+            <path d="M-9 0-3 4 10-4" stroke="#2337ff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </g>
-        ))}
-
-        {/* Front row: Draft bars with one prominent floating blue bar */}
-        {[
-          { x: 100, h: 38, yBase: 112, isBlue: false },
-          { x: 118, h: 54, yBase: 103, isBlue: false },
-          { x: 136, h: 66, yBase: 94, isBlue: true },
-          { x: 154, h: 50, yBase: 85, isBlue: false },
-          { x: 172, h: 32, yBase: 76, isBlue: false },
-        ].map((bar, i) =>
-          bar.isBlue ? (
-            <g key={i} className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
-              <g className="feature-accent">
-                <path
-                  d={`M${bar.x} ${bar.yBase - bar.h} l10 -5 l10 5 l-10 5 z`}
-                  fill="#2337ff"
-                  stroke="#000000"
-                  strokeWidth="1.25"
-                />
-                <path
-                  d={`M${bar.x} ${bar.yBase - bar.h} v${bar.h} l10 5 l10 -5 v-${bar.h}`}
-                  fill="#1827b6"
-                  stroke="#000000"
-                  strokeWidth="1.25"
-                />
-                <path d={`M${bar.x + 10} ${bar.yBase - bar.h + 5} v${bar.h}`} stroke="#000000" strokeWidth="1.25" />
-              </g>
-            </g>
-          ) : (
-            <g key={i}>
-              <path
-                d={`M${bar.x} ${bar.yBase - bar.h} l10 -5 l10 5 l-10 5 z`}
-                fill="#ffffff"
-                stroke="#18181b"
-                strokeWidth="1.1"
-              />
-              <path
-                d={`M${bar.x} ${bar.yBase - bar.h} v${bar.h} l10 5 l10 -5 v-${bar.h}`}
-                fill="#ffffff"
-                stroke="#18181b"
-                strokeWidth="1.1"
-              />
-              <path d={`M${bar.x + 10} ${bar.yBase - bar.h + 5} v${bar.h}`} stroke="#18181b" strokeWidth="1.1" />
-            </g>
-          )
-        )}
-
-        <text x="200" y="104" className="fill-[#8d8d95] font-mono text-[9px] tracking-wider select-none">
-          PROD
-        </text>
-        <text x="180" y="128" className="fill-[#47474e] font-mono text-[9px] font-semibold tracking-wider select-none">
-          DRAFT
-        </text>
-      </svg>
-    </div>
+          <text y="56" textAnchor="middle" className="fill-[#47474e] font-mono text-[9px] tracking-wider">
+            {label}
+          </text>
+        </g>
+      ))}
+      <path d="M118 71h30m-6-5 6 5-6 5" stroke="#71717a" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
-// Visual 6: Your data stays put (isometric mesh grid with localized blue nodes)
 function VisualRegions() {
+  const tiles = Array.from({ length: 16 }, (_, i) => ({
+    x: 140 + (i % 4 - Math.floor(i / 4)) * 19,
+    y: 48 + (i % 4 + Math.floor(i / 4)) * 11,
+  }));
+
   return (
-    <div className="relative size-full flex items-center justify-center overflow-hidden">
-      <svg
-        viewBox="0 0 280 160"
-        className="w-[240px] h-[140px]"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        {/* Isometric base grid matrix (5x5 tiles) */}
-        {Array.from({ length: 5 }).map((_, row) =>
-          Array.from({ length: 5 }).map((_, col) => {
-            const originX = 140;
-            const originY = 40;
-            const x = originX + (col - row) * 16;
-            const y = originY + (col + row) * 9.2;
-            const isHighlighted1 = row === 3 && col === 0; // EU region node
-            const isHighlighted2 = row === 0 && col === 3; // APAC node
-
-            if (isHighlighted1 || isHighlighted2) return null;
-
-            return (
-              <g key={`${row}-${col}`}>
-                <path
-                  d={`M${x} ${y} l14 -8 l14 8 l-14 8 z`}
-                  fill="#ffffff"
-                  stroke="#18181b"
-                  strokeWidth="0.85"
-                />
-                <path
-                  d={`M${x} ${y} v3 l14 8 l14 -8 v-3`}
-                  stroke="#18181b"
-                  strokeWidth="0.85"
-                />
-              </g>
-            );
-          })
-        )}
-
-        {/* Highlighted node 1 (EU-Central) */}
-        <g className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
-          <g className="feature-accent">
-            {/* x = 140 - 48 = 92, y = 40 + 27.6 = 67.6 */}
-            <path
-              d="M92 68 l14 -8 l14 8 l-14 8 z"
-              fill="#2337ff"
-              stroke="#000000"
-              strokeWidth="1.25"
-            />
-            <path
-              d="M92 68 v10 l14 8 l14 -8 v-10"
-              fill="#1827b6"
-              stroke="#000000"
-              strokeWidth="1.25"
-            />
-            <path d="M106 76 v10" stroke="#000000" strokeWidth="1.25" />
-          </g>
+    <svg viewBox="0 0 280 176" className="relative w-[88%] max-w-[330px] h-[88%]" fill="none">
+      {tiles.map(({ x, y }, i) => (
+        <g key={i} transform={`translate(${x} ${y})`} stroke="#52525b" strokeWidth=".85">
+          <path d="M-17 0v3L0 13 17 3V0" fill="#dedee5" />
+          <path d="M-17 0 0-10 17 0 0 10Z" fill="white" />
         </g>
-
-        {/* Highlighted node 2 (US / APAC) */}
-        <g className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
-          <g className="feature-accent">
-            {/* x = 140 + 48 = 188, y = 40 + 27.6 = 67.6 */}
-            <path
-              d="M188 42 l14 -8 l14 8 l-14 8 z"
-              fill="#2337ff"
-              stroke="#000000"
-              strokeWidth="1.25"
-            />
-            <path
-              d="M188 42 v10 l14 8 l14 -8 v-10"
-              fill="#1827b6"
-              stroke="#000000"
-              strokeWidth="1.25"
-            />
-            <path d="M202 50 v10" stroke="#000000" strokeWidth="1.25" />
+      ))}
+      {[4, 3, 14].map((index, i) => {
+        const tile = tiles[index]!;
+        return (
+          <g key={index} transform={`translate(${tile.x} ${tile.y - 7})`}>
+            <g className={`feature-region feature-region-${i}`}>
+              <BlueCube />
+            </g>
           </g>
-        </g>
-
-        <text x="100" y="132" className="fill-[#8d8d95] font-mono text-[9px] tracking-wider select-none">
-          EU-CENTRAL · FRANKFURT
-        </text>
-      </svg>
-    </div>
+        );
+      })}
+    </svg>
   );
 }
 
@@ -514,16 +357,14 @@ export function FeatureVisual({ variant }: { variant: FeatureVariant }) {
     const element = visual.current;
     if (!element || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting || entry.intersectionRatio < 0.4) return;
-      element.dataset.entered = 'true';
-      observer.disconnect();
-    }, { threshold: 0.4 });
+      if (entry) element.dataset.visible = String(entry.isIntersecting && entry.intersectionRatio >= 0.25);
+    }, { threshold: 0.25 });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div ref={visual} className="feature-visual relative w-full h-[174px] bg-[#f8f8f9] overflow-hidden flex items-center justify-center border-b border-[#d4d4d8]">
+    <div ref={visual} aria-hidden="true" className="feature-visual relative w-full h-[208px] lg:h-[228px] bg-[#f8f8f9] overflow-hidden flex items-center justify-center border-b border-[#d4d4d8]">
       <IsometricPattern />
       {variant === 'versions' && <VisualVersions />}
       {variant === 'trace' && <VisualTrace />}
@@ -539,7 +380,6 @@ interface FeatureItem {
   variant: FeatureVariant;
   title: string;
   body: string;
-  caption: string;
 }
 
 const FEATURES: FeatureItem[] = [
@@ -547,37 +387,31 @@ const FEATURES: FeatureItem[] = [
     variant: 'versions',
     title: 'Versioned codebase wikis',
     body: 'Every indexed wiki tracks commit history. Diff two versions, inspect documentation updates per file, and roll back instantly.',
-    caption: 'V14 · LIVE · 3 REVIEWERS',
   },
   {
     variant: 'trace',
     title: 'Traced, line-numbered answers',
     body: 'Ask questions across entire repositories. Every generated answer maps directly to concrete files, functions, and line ranges.',
-    caption: '30-DAY TRACES ON TEAM',
   },
   {
     variant: 'cage',
     title: 'Agents with spend limits',
     body: 'Keep autonomous repository indexing and Q&A inside exact token and cost limits. Automated runs pause before exceeding budget.',
-    caption: '$40 / RUN CAP',
   },
   {
     variant: 'approval',
     title: 'Approvals before merging',
     body: 'Route generated pull request wikis and architectural summaries to team maintainers for review before publishing to production.',
-    caption: 'MEDIAN APPROVAL 4 MIN',
   },
   {
     variant: 'replay',
     title: 'Replay before you publish',
     body: 'Benchmark generated wiki pages against previous commits and pull requests to ensure explanations remain accurate over time.',
-    caption: '7 DAYS OF REPLAY',
   },
   {
     variant: 'regions',
     title: 'Your codebase stays secure',
     body: 'Index private and public repositories with dedicated regional isolation. Your source code and vector embeddings stay strictly protected.',
-    caption: '12 REGIONS · ISOLATED STORAGE',
   },
 ];
 
@@ -644,26 +478,13 @@ export function FeaturesSection() {
                 {/* Visual Image Area */}
                 <FeatureVisual variant={item.variant} />
 
-                {/* Content Area with 24px padding */}
-                <div className="p-6 flex flex-col flex-1 justify-between bg-white">
-                  <div>
-                    {/* Title: Fraunces 24px, weight 360 */}
-                    <h3 className="font-serif text-[24px] font-[360] leading-[1.18] tracking-[-0.02em] text-[#0b0b0d]">
-                      {item.title}
-                    </h3>
-
-                    {/* Body: Inter Tight 15px, line-height 1.5, charcoal */}
-                    <p className="mt-2.5 font-sans text-[15px] leading-[1.5] text-[#47474e]">
-                      {item.body}
-                    </p>
-                  </div>
-
-                  {/* Caption: Martian Mono 9-10px uppercase */}
-                  <div className="mt-7 pt-3 border-t border-[#e4e4e7]">
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#8d8d95]">
-                      {item.caption}
-                    </span>
-                  </div>
+                <div className="px-6 pt-6 pb-7">
+                  <h3 className="font-serif text-[24px] font-[360] leading-[1.18] tracking-[-0.02em] text-[#0b0b0d]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2.5 font-sans text-[15px] leading-[1.5] text-[#47474e]">
+                    {item.body}
+                  </p>
                 </div>
               </div>
             );

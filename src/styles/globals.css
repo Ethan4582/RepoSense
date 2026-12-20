@@ -568,18 +568,59 @@
   }
 }
 
-/* Lift only the blue parts once as each illustration comes into view. */
-@keyframes feature-lift {
-  45% { transform: translateY(-5px); }
-}
+/* Keep the illustrations still when offscreen or when reduced motion is enabled. */
+.feature-region:not(.feature-region-0) { opacity: 0; }
+.feature-published { opacity: 0.35; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .feature-visual[data-entered] .feature-accent {
-    animation: feature-lift 1.2s cubic-bezier(0.45, 0, 0.55, 1) var(--feature-delay, 0ms);
+  .feature-visual[data-visible="true"] .feature-float {
+    animation: feature-float 5s ease-in-out infinite;
   }
+  .feature-visual[data-visible="true"] .feature-cage {
+    animation: feature-float 1.8s ease-in-out;
+  }
+  .feature-visual[data-visible="true"] .feature-trace {
+    animation: feature-trace 7s ease-in-out infinite;
+  }
+  .feature-visual[data-visible="true"] .feature-draft {
+    animation: feature-draft 7s ease-in-out infinite;
+  }
+  .feature-visual[data-visible="true"] .feature-published {
+    animation: feature-published 7s ease-in-out infinite;
+  }
+  .feature-visual[data-visible="true"] .feature-region {
+    animation: feature-region 9s ease-in-out infinite;
+  }
+  .feature-visual[data-visible="true"] .feature-region-1 { animation-delay: 3s; }
+  .feature-visual[data-visible="true"] .feature-region-2 { animation-delay: 6s; }
+}
 
-  :nth-child(3n + 2) > .feature-visual { --feature-delay: 70ms; }
-  :nth-child(3n) > .feature-visual { --feature-delay: 140ms; }
+@keyframes feature-float {
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes feature-trace {
+  0%, 12% { transform: translate(0, 0); opacity: 1; }
+  70%, 86% { transform: translate(165px, -60px); opacity: 1; }
+  94% { transform: translate(165px, -60px); opacity: 0; }
+  95% { transform: translate(0, 0); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+@keyframes feature-draft {
+  0%, 28%, 100% { opacity: 1; }
+  52%, 84% { opacity: 0.35; }
+}
+
+@keyframes feature-published {
+  0%, 28%, 100% { opacity: 0.35; transform: translateY(3px); }
+  52%, 84% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes feature-region {
+  0%, 100% { opacity: 0; }
+  4%, 29% { opacity: 1; }
+  33%, 99% { opacity: 0; }
 }
 
 /* Sound component rules */

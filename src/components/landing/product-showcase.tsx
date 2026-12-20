@@ -23,6 +23,20 @@ export function ProductShowcase() {
   const [iframeLoaded, setIframeLoaded] = React.useState(false);
   const [useFallback, setUseFallback] = React.useState(false);
 
+  const frame = React.useRef<HTMLIFrameElement>(null);
+
+  React.useEffect(() => {
+    // iframe load succeeds even when the reader's subsequent API calls fail.
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin === window.location.origin && frame.current &&
+          event.source === frame.current.contentWindow && event.data === 'reposense:wiki-unavailable') {
+        setUseFallback(true);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
   return (
     <section
       id="product-showcase"
@@ -90,6 +104,7 @@ export function ProductShowcase() {
             {!useFallback ? (
               <>
                 <iframe
+                  ref={frame}
                   src={TARGET_PATH}
                   title="RepoSense Live Wiki - Agent Architecture"
                   loading="lazy"

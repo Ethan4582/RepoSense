@@ -116,3 +116,5 @@ export default function RevisionDiffPage() {
     </main>
   );
 }
+
+export const runtime = "edge";

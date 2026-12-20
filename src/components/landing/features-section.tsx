@@ -74,8 +74,8 @@ function VisualVersions() {
         </text>
 
         {/* Layer 1 - Top Live V14 (Blue Highlighted & Floating) */}
-        <g className="transition-transform duration-300 group-hover:-translate-y-1">
-          <g className="motion-safe:animate-[featFloat_4s_ease-in-out_infinite] group-hover:motion-safe:animate-[featFloat_3s_ease-in-out_infinite]">
+        <g className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
+          <g className="feature-accent">
             {/* 3D Slab Thickness */}
             <path
               d="M60 62 L60 70 L140 112 L220 70 L220 62 Z"
@@ -142,8 +142,8 @@ function VisualTrace() {
         ))}
 
         {/* Highlighted active blue block */}
-        <g className="transition-transform duration-300 group-hover:-translate-y-1">
-          <g className="motion-safe:animate-[featFloat_4s_ease-in-out_infinite] group-hover:motion-safe:animate-[featFloat_3s_ease-in-out_infinite]">
+        <g className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
+          <g className="feature-accent">
             <path
               d="M118 84 l16 -9 l16 9 l-16 9 z"
               fill="#2337ff"
@@ -199,8 +199,8 @@ function VisualCage() {
         <line x1="200" y1="52" x2="204" y2="48" stroke="#8d8d95" strokeWidth="0.75" />
 
         {/* Central blue agent cube */}
-        <g className="transition-transform duration-300 group-hover:-translate-y-1">
-          <g className="motion-safe:animate-[featFloat_4s_ease-in-out_infinite] group-hover:motion-safe:animate-[featFloat_3s_ease-in-out_infinite]">
+        <g className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
+          <g className="feature-accent">
             {/* Top face */}
             <path
               d="M140 56 L168 70 L140 84 L112 70 Z"
@@ -271,8 +271,8 @@ function VisualApproval() {
         </g>
 
         {/* Approval Target Node (Right Blue block with floating Check Chip) */}
-        <g className="transition-transform duration-300 group-hover:-translate-y-1">
-          <g className="motion-safe:animate-[featFloat_4s_ease-in-out_infinite] group-hover:motion-safe:animate-[featFloat_3s_ease-in-out_infinite]">
+        <g className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
+          <g className="feature-accent">
             {/* Top face */}
             <path
               d="M160 102 L188 88 L216 102 L188 116 Z"
@@ -364,8 +364,8 @@ function VisualReplay() {
           { x: 172, h: 32, yBase: 76, isBlue: false },
         ].map((bar, i) =>
           bar.isBlue ? (
-            <g key={i} className="transition-transform duration-300 group-hover:-translate-y-1">
-              <g className="motion-safe:animate-[featFloat_4s_ease-in-out_infinite] group-hover:motion-safe:animate-[featFloat_3s_ease-in-out_infinite]">
+            <g key={i} className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
+              <g className="feature-accent">
                 <path
                   d={`M${bar.x} ${bar.yBase - bar.h} l10 -5 l10 5 l-10 5 z`}
                   fill="#2337ff"
@@ -452,8 +452,8 @@ function VisualRegions() {
         )}
 
         {/* Highlighted node 1 (EU-Central) */}
-        <g className="transition-transform duration-300 group-hover:-translate-y-1">
-          <g className="motion-safe:animate-[featFloat_4s_ease-in-out_infinite] group-hover:motion-safe:animate-[featFloat_3s_ease-in-out_infinite]">
+        <g className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
+          <g className="feature-accent">
             {/* x = 140 - 48 = 92, y = 40 + 27.6 = 67.6 */}
             <path
               d="M92 68 l14 -8 l14 8 l-14 8 z"
@@ -472,8 +472,8 @@ function VisualRegions() {
         </g>
 
         {/* Highlighted node 2 (US / APAC) */}
-        <g className="transition-transform duration-300 group-hover:-translate-y-1">
-          <g className="motion-safe:animate-[featFloat_4s_ease-in-out_infinite] group-hover:motion-safe:animate-[featFloat_3s_ease-in-out_infinite]">
+        <g className="motion-safe:transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
+          <g className="feature-accent">
             {/* x = 140 + 48 = 188, y = 40 + 27.6 = 67.6 */}
             <path
               d="M188 42 l14 -8 l14 8 l-14 8 z"
@@ -508,8 +508,22 @@ export type FeatureVariant =
   | 'regions';
 
 export function FeatureVisual({ variant }: { variant: FeatureVariant }) {
+  const visual = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const element = visual.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting || entry.intersectionRatio < 0.4) return;
+      element.dataset.entered = 'true';
+      observer.disconnect();
+    }, { threshold: 0.4 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="relative w-full h-[174px] bg-[#f8f8f9] overflow-hidden flex items-center justify-center border-b border-[#d4d4d8]">
+    <div ref={visual} className="feature-visual relative w-full h-[174px] bg-[#f8f8f9] overflow-hidden flex items-center justify-center border-b border-[#d4d4d8]">
       <IsometricPattern />
       {variant === 'versions' && <VisualVersions />}
       {variant === 'trace' && <VisualTrace />}

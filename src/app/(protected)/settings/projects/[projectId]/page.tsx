@@ -738,3 +738,5 @@ export default function ProjectSettingsPage() {
     </div>
   );
 }
+
+export const runtime = "edge";

@@ -63,3 +63,5 @@ export default function JoinProjectPage() {
     </div>
   );
 }
+
+export const runtime = "edge";

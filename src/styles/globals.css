@@ -568,21 +568,18 @@
   }
 }
 
-/* Gentle floating loop for features isometric blocks */
-@keyframes featFloat {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
+/* Lift only the blue parts once as each illustration comes into view. */
+@keyframes feature-lift {
+  45% { transform: translateY(-5px); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .motion-safe\:animate-\[featFloat_4s_ease-in-out_infinite\],
-  .motion-safe\:animate-\[featFloat_3s_ease-in-out_infinite\] {
-    animation: none !important;
+@media (prefers-reduced-motion: no-preference) {
+  .feature-visual[data-entered] .feature-accent {
+    animation: feature-lift 1.2s cubic-bezier(0.45, 0, 0.55, 1) var(--feature-delay, 0ms);
   }
+
+  :nth-child(3n + 2) > .feature-visual { --feature-delay: 70ms; }
+  :nth-child(3n) > .feature-visual { --feature-delay: 140ms; }
 }
 
 /* Sound component rules */

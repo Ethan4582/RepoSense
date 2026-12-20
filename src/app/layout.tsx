@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "RepoSense - AI Codebase Intelligence",
     description: "AI-powered repository exploration, semantic vector grounding, and deep architectural insights.",
-    url: "https://reposense.dev",
+    url: "https://reposense.aash7.com",
     siteName: "RepoSense",
     images: [
       {

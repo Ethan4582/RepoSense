@@ -13,7 +13,7 @@ crons = ["* * * * *"]
 
 [vars]
 # Application and API URLs for CORS and redirect resolution
-APP_URL = "https://reposense.pages.dev"
+APP_URL = "https://reposense.aash7.com"
 API_URL = "https://reposense-api.t7labs.workers.dev"
 
 # Emergency circuit breaker: OFF | READ_ONLY | MAINTENANCE
@@ -37,3 +37,7 @@ SERVER_BUSY_RETRY_SECONDS = "1800"
 # - CLOUDINARY_API_SECRET: (Optional)
 # - CLOUDINARY_CLOUD_NAME: (Optional)
 
+# PR Workers are read-only and must not bind the production indexing workflow.
+[previews.vars]
+EMERGENCY_MODE = "READ_ONLY"
+MAX_GLOBAL_INDEXING_JOBS = "1"

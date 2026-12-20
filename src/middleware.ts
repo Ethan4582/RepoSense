@@ -1,5 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextMiddleware } from "next/server";
 
 const isPublicRoute = createRouteMatcher([
   "/",
@@ -11,7 +11,7 @@ const isPublicRoute = createRouteMatcher([
   "/explore(.*)",
 ]);
 
-export default clerkMiddleware(async (auth, req) => {
+const withClerk = clerkMiddleware(async (auth, req) => {
   if (!isPublicRoute(req)) {
     await auth.protect();
   }
@@ -22,6 +22,19 @@ export default clerkMiddleware(async (auth, req) => {
   }
   return response;
 });
+
+// Preview deployments can render public pages without a Clerk backend key.
+// Never allow an unauthenticated request through to a protected handler.
+const middleware: NextMiddleware = (req, event) => {
+  if (process.env.CLERK_SECRET_KEY) return withClerk(req, event);
+  if (isPublicRoute(req)) return NextResponse.next();
+  return new NextResponse("Authentication is unavailable.", {
+    status: 503,
+    headers: { "Cache-Control": "no-store" },
+  });
+};
+
+export default middleware;
 
 export const config = {
   matcher: [

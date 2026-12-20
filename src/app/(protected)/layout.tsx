@@ -9,7 +9,6 @@ import {
   useSidebar,
 } from "~/components/ui/sidebar";
 import { AppSideBar } from "../app-sidebar";
-import { GlobalCommandPalette } from "~/components/global-command-palette";
 import { NotificationCenter } from "~/components/notification-center";
 import useProject from "~/hooks/use-project";
 import { Separator } from "~/components/ui/separator";
@@ -73,7 +72,6 @@ export default function SideBarLayout({ children }: Props) {
   return (
     <SidebarProvider>
       <div className="internal-app bg-background flex min-h-screen w-full">
-        <GlobalCommandPalette />
         <React.Suspense fallback={null}>
           <AppSideBar />
         </React.Suspense>

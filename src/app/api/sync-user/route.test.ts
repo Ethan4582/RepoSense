@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { GET } from "./route";
+import { POST } from "./route";
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
   getUser: vi.fn(),
   upsert: vi.fn(),
-  count: vi.fn(),
+  findFirst: vi.fn(),
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({
@@ -14,7 +14,7 @@ vi.mock("@clerk/nextjs/server", () => ({
 }));
 
 vi.mock("~/server/db", () => ({
-  db: { user: { upsert: mocks.upsert }, project: { count: mocks.count } },
+  db: { user: { upsert: mocks.upsert }, project: { findFirst: mocks.findFirst } },
 }));
 
 describe("post-authentication redirect", () => {
@@ -28,21 +28,20 @@ describe("post-authentication redirect", () => {
   });
 
   it.each([[0, "/create"], [2, "/dashboard"]])(
-    "redirects accounts with %i projects to %s",
+    "routes accounts with %i projects to %s",
     async (count, destination) => {
-      mocks.count.mockResolvedValue(count);
-      const response = await GET();
+      mocks.findFirst.mockResolvedValue(count ? { id: "project" } : null);
+      const response = await POST();
       expect(mocks.upsert).toHaveBeenCalledOnce();
-      expect(response.status).toBe(307);
-      expect(response.headers.get("Location")).toBe(destination);
-      expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ destination });
     },
   );
 
   it("does not sync a user without a session", async () => {
     mocks.auth.mockResolvedValue({ userId: null });
-    const response = await GET();
-    expect(response.headers.get("Location")).toBe("/sign-in");
+    const response = await POST();
+    expect(response.status).toBe(401);
     expect(mocks.upsert).not.toHaveBeenCalled();
   });
 });

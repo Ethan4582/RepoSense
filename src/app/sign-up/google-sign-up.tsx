@@ -52,7 +52,13 @@ export function GoogleSignUp() {
         forceRedirectUrl="/sync-user"
         fallbackRedirectUrl="/dashboard"
         appearance={{
-          elements: { socialButtonsBlockButton__google: "hidden", dividerRow: "hidden" },
+          elements: {
+            // Clerk sets display on these elements. Apply the override through
+            // its appearance API so the component styles cannot undo it.
+            socialButtonsBlockButton__google: { display: "none" },
+            socialButtonsIconButton__google: { display: "none" },
+            dividerRow: { display: "none" },
+          },
         }}
       />
     </div>

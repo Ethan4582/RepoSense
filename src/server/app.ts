@@ -42,8 +42,9 @@ app.use(
         const configured = process.env.NEXT_PUBLIC_APP_URL ?? process.env.APP_URL;
         const allowed = configured ? new URL(configured).origin : new URL(c.req.url).origin;
         if (origin === allowed) return origin;
-        // Also allow *.pages.dev and configured custom domains
-        if (origin.endsWith(".pages.dev") || origin.includes("aash7.xyz") || origin.endsWith(".workers.dev")) return origin;
+        // Only RepoSense's own Pages deployments may send credentialed requests.
+        if (origin === "https://reposense.pages.dev" ||
+            /^https:\/\/[a-z0-9-]+\.reposense\.pages\.dev$/.test(origin)) return origin;
         if (
           process.env.NODE_ENV !== "production" &&
           /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)

@@ -4,13 +4,11 @@ import { redirect } from "next/navigation";
 import { db } from "~/server/db";
 
 export default async function SyncUserPage() {
-  try {
-    const authResult = (await auth()) as { userId?: string | null };
-    const { userId } = authResult;
+  const { userId } = await auth();
+  if (!userId) redirect("/sign-in");
 
-    if (!userId) {
-      return redirect("/sign-in");
-    }
+  let destination = "/dashboard";
+  try {
 
     const client = (await clerkClient()) as unknown as {
       users: {
@@ -57,13 +55,10 @@ export default async function SyncUserPage() {
       },
     });
 
-    if (projectCount === 0) {
-      return redirect("/create");
-    }
-
-    return redirect("/dashboard");
+    if (projectCount === 0) destination = "/create";
   } catch (err) {
     console.error("Sync user error:", err);
-    return redirect("/dashboard");
   }
+
+  redirect(destination);
 }

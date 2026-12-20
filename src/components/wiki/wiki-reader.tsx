@@ -1,8 +1,7 @@
 'use client';
 
 import { getApiBaseUrl } from '~/lib/api-client';
-
-
+import { fetchPublicWiki } from '~/lib/fetch-public-wiki';
 import * as React from 'react';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -338,7 +337,8 @@ export function WikiReader() {
   }, []);
 
   React.useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+    const { signal } = controller;
 
     const load = async () => {
       setLoading(true);
@@ -348,12 +348,13 @@ export function WikiReader() {
         : '';
 
       try {
-        const publicRes = await fetch(`${getApiBaseUrl()}/api/public/projects/${projectId}${branchQuery}`,
-          { cache: 'no-store' }
+        const publicRes = await fetchPublicWiki(
+          `${getApiBaseUrl()}/api/public/projects/${projectId}${branchQuery}`,
+          signal
         );
         if (publicRes.ok) {
           const data = (await publicRes.json()) as { project: WikiProject };
-          if (cancelled) return;
+          if (signal.aborted) return;
           setIsPublic(true);
           setProject({ ...data.project, isPublicWiki: true, isOwner: false });
 
@@ -362,17 +363,17 @@ export function WikiReader() {
           setActivePage(first ?? null);
           setLoading(false);
 
-          if (isSignedIn) {
+          if (isSignedIn && !isEmbed) {
             try {
               const ownerRes = await fetch(`${getApiBaseUrl()}/api/projects/${projectId}${branchQuery}`,
-                { cache: 'no-store' }
+                { cache: 'no-store', signal }
               );
               if (ownerRes.ok) {
                 const ownerData = (await ownerRes.json()) as {
                   project: WikiProject;
                   isOwner?: boolean;
                 };
-                if (!cancelled) {
+                if (!signal.aborted) {
                   setProject((prev) =>
                         prev
                         ? {
@@ -393,8 +394,11 @@ export function WikiReader() {
           return;
         }
 
+        if (publicRes.status !== 404) throw new Error('Unable to load this wiki. Please try again.');
+        if (!isSignedIn || isEmbed) throw new Error('This wiki does not exist or is private.');
+
         const privateRes = await fetch(`${getApiBaseUrl()}/api/projects/${projectId}${branchQuery}`, {
-          cache: 'no-store',
+          cache: 'no-store', signal,
         });
         if (!privateRes.ok) {
           const message =
@@ -405,7 +409,7 @@ export function WikiReader() {
         }
 
         const data = (await privateRes.json()) as { project: WikiProject; isOwner?: boolean };
-        if (cancelled) return;
+        if (signal.aborted) return;
         setIsPublic(false);
         setProject({ ...data.project, isOwner: data.isOwner ?? true });
 
@@ -414,7 +418,7 @@ export function WikiReader() {
         setActivePage(first ?? null);
         setLoading(false);
       } catch (err) {
-        if (!cancelled) {
+        if (!signal.aborted) {
           setError(err instanceof Error ? err.message : 'Unable to load this wiki.');
           setLoading(false);
         }
@@ -423,30 +427,46 @@ export function WikiReader() {
 
     void load();
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, [projectId, isSignedIn, reloadKey, branchParam]);
+  }, [projectId, isSignedIn, isEmbed, reloadKey, branchParam]);
 
+  const wikiPages = project?.wikiPages;
   React.useEffect(() => {
-    if (!activeSlug || !project) return;
+    if (loading || !activeSlug || !wikiPages) return;
 
-    const localPage = project.wikiPages.find((page) => page.slug === activeSlug);
+    const localPage = wikiPages.find((page) => page.slug === activeSlug);
     if (isPublic) {
+      const controller = new AbortController();
+      const { signal } = controller;
       setPageLoading(true);
-      fetch(`${getApiBaseUrl()}/api/public/projects/${projectId}/pages/${activeSlug}?branch=${encodeURIComponent(activeBranch)}`,
-        { cache: 'no-store' }
+      void fetchPublicWiki(
+        `${getApiBaseUrl()}/api/public/projects/${projectId}/pages/${activeSlug}?branch=${encodeURIComponent(activeBranch)}`,
+        signal
       )
         .then(async (res) => {
           if (!res.ok) throw new Error('Unable to load page.');
           const data = (await res.json()) as { page: WikiPageMeta };
-          setActivePage(data.page);
+          if (!signal.aborted) setActivePage(data.page);
         })
-        .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load page.'))
-        .finally(() => setPageLoading(false));
+        .catch(() => {
+          if (!signal.aborted) setError('Unable to load page. Please try again.');
+        })
+        .finally(() => {
+          if (!signal.aborted) setPageLoading(false);
+        });
+      return () => controller.abort();
     } else if (localPage) {
+      setPageLoading(false);
       setActivePage(localPage);
     }
-  }, [activeSlug, project, isPublic, projectId, activeBranch]);
+  }, [activeSlug, wikiPages, isPublic, projectId, activeBranch, loading]);
+
+  React.useEffect(() => {
+    if (isEmbed && !loading && (error || !project?.wikiPages.length)) {
+      window.parent.postMessage('reposense:wiki-unavailable', window.location.origin);
+    }
+  }, [isEmbed, loading, error, project]);
 
   React.useEffect(() => {
     if (!isSignedIn || !project?.isOwner) return;

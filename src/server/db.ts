@@ -1,8 +1,8 @@
-import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaNeon, PrismaNeonHTTP } from "@prisma/adapter-neon";
 import { neonConfig } from "@neondatabase/serverless";
 import { PrismaClient } from "@prisma/client";
 
-export const createPrismaClient = (databaseUrl?: string) => {
+export const createPrismaClient = (databaseUrl?: string, publicRead = false) => {
   const connectionString = databaseUrl ?? process.env.DATABASE_URL;
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set.");
@@ -21,6 +21,15 @@ export const createPrismaClient = (databaseUrl?: string) => {
 
   if (isPureNode) {
     return new PrismaClient({
+      log: ["error"],
+    });
+  }
+
+  // A Worker isolate can serve many requests, but a Neon WebSocket belongs
+  // to the request that opened it. Public reads need no interactive transactions.
+  if (publicRead) {
+    return new PrismaClient({
+      adapter: new PrismaNeonHTTP(connectionString, {}),
       log: ["error"],
     });
   }
@@ -56,6 +65,12 @@ export function getDb(databaseUrl?: string): PrismaClient {
     globalForPrisma.prisma = createPrismaClient();
   }
   return globalForPrisma.prisma;
+}
+
+let publicReadClient: PrismaClient | undefined;
+
+export function getPublicReadDb(): PrismaClient {
+  return (publicReadClient ??= createPrismaClient(undefined, true));
 }
 
 export const db: PrismaClient = new Proxy({} as PrismaClient, {

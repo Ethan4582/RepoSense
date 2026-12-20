@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
-import { db } from '~/server/db';
+import { HTTPException } from 'hono/http-exception';
+import { getPublicReadDb } from '~/server/db';
 import { getFullFileContent } from '~/lib/embeddings';
 import { cachedJson } from '~/lib/cache';
 import { getProjectBranches, pickActiveBranch } from '~/lib/branch';
@@ -25,6 +26,7 @@ function plainSummary(markdown: string | undefined): string | null {
 
 export const publicRoutes = new Hono()
   .get('/explore', async (c) => {
+    const db = getPublicReadDb();
     const rawQuery = c.req.query('q')?.trim().toLowerCase().slice(0, 120) ?? '';
     const query = rawQuery.length > 0 ? rawQuery : 'all';
 
@@ -91,6 +93,7 @@ export const publicRoutes = new Hono()
     }, 60);
   })
   .get('/projects/:id', async (c) => {
+    const db = getPublicReadDb();
     const projectId = c.req.param('id');
     const requestedBranch = c.req.query('branch')?.trim();
 
@@ -125,7 +128,7 @@ export const publicRoutes = new Hono()
           },
         });
 
-        if (!project) throw new Error('Wiki not found');
+        if (!project) throw new HTTPException(404, { res: c.json({ error: 'Wiki not found' }, 404) });
 
         const branches = await getProjectBranches(db, projectId);
         const activeBranch = pickActiveBranch(requestedBranch, branches, project);
@@ -149,9 +152,10 @@ export const publicRoutes = new Hono()
           project: { ...project, wikiPages, branches, activeBranch },
         };
       }
-    ).catch(() => c.json({ error: 'Wiki not found' }, 404));
+    );
   })
   .get('/wiki/:id', async (c) => {
+    const db = getPublicReadDb();
     // Route alias for /api/public/wiki/[id] matching client requests
     const projectId = c.req.param('id');
     const requestedBranch = c.req.query('branch')?.trim();
@@ -185,7 +189,7 @@ export const publicRoutes = new Hono()
           },
         });
 
-        if (!project) throw new Error('Wiki not found');
+        if (!project) throw new HTTPException(404, { res: c.json({ error: 'Wiki not found' }, 404) });
 
         const branches = await getProjectBranches(db, projectId);
         const activeBranch = pickActiveBranch(requestedBranch, branches, project);
@@ -209,9 +213,10 @@ export const publicRoutes = new Hono()
           project: { ...project, wikiPages, branches, activeBranch },
         };
       }
-    ).catch(() => c.json({ error: 'Wiki not found' }, 404));
+    );
   })
   .get('/projects/:id/pages/:slug', async (c) => {
+    const db = getPublicReadDb();
     const projectId = c.req.param('id');
     const slug = c.req.param('slug');
     const requestedBranch = c.req.query('branch')?.trim();
@@ -259,12 +264,13 @@ export const publicRoutes = new Hono()
           },
         });
 
-        if (!page) throw new Error('Page not found');
+        if (!page) throw new HTTPException(404, { res: c.json({ error: 'Page not found' }, 404) });
         return { page };
       }
-    ).catch(() => c.json({ error: 'Page not found' }, 404));
+    );
   })
   .get('/projects/:id/file', async (c) => {
+    const db = getPublicReadDb();
     const projectId = c.req.param('id');
     const filePath = c.req.query('path');
     const requestedBranch = c.req.query('branch')?.trim();
@@ -291,6 +297,7 @@ export const publicRoutes = new Hono()
     });
   })
   .get('/projects/:id/questions/:questionId', async (c) => {
+    const db = getPublicReadDb();
     const projectId = c.req.param('id');
     const questionId = c.req.param('questionId');
 
@@ -321,6 +328,7 @@ export const publicRoutes = new Hono()
       })
     ),
     async (c) => {
+      const db = getPublicReadDb();
       const { repoUrl, githubToken } = c.req.valid('json');
 
       let coordinates: ReturnType<typeof parseRepoUrlRef>;

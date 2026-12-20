@@ -1,10 +1,17 @@
 "use client";
 
+import { useAuth } from "@clerk/nextjs";
+import { usePathname } from "next/navigation";
 import * as React from "react";
 import { api } from "~/trpc/react";
 import { useLocalStorage } from "usehooks-ts";
 
 const useProject = () => {
+  const { isLoaded, isSignedIn } = useAuth();
+  const pathname = usePathname();
+  const isAuthRoute = pathname === "/sync-user" ||
+    pathname === "/sign-in" || pathname.startsWith("/sign-in/") ||
+    pathname === "/sign-up" || pathname.startsWith("/sign-up/");
   const {
     data: projects,
     refetch: refetchProjects,
@@ -12,6 +19,7 @@ const useProject = () => {
     isError,
     error,
   } = api.project.getProjects.useQuery(undefined, {
+    enabled: isLoaded && isSignedIn && !isAuthRoute,
     refetchInterval: 3000,
     refetchOnWindowFocus: true,
   });

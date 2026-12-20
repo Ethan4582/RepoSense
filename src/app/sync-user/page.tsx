@@ -1,69 +1,50 @@
-export const runtime = 'edge';
-import { auth, clerkClient } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
-import { db } from "~/server/db";
+"use client";
 
-export default async function SyncUserPage() {
-  try {
-    const authResult = (await auth()) as { userId?: string | null };
-    const { userId } = authResult;
+import { finishSignIn } from "./finish-sign-in";
+import { useEffect, useState } from "react";
 
-    if (!userId) {
-      return redirect("/sign-in");
-    }
+export default function SyncUserPage() {
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
 
-    const client = (await clerkClient()) as unknown as {
-      users: {
-        getUser: (id: string) => Promise<{
-          id: string;
-          emailAddresses: Array<{ emailAddress?: string | null }>;
-          imageUrl: string;
-          firstName: string | null;
-          lastName: string | null;
-        }>;
-      };
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setFailed(true);
+    }, 15000);
+
+    void finishSignIn(controller.signal)
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      })
+      .finally(() => window.clearTimeout(timeout));
+
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
     };
+  }, [attempt]);
 
-    const user = await client.users.getUser(userId);
-    const email = user.emailAddresses[0]?.emailAddress;
-
-    if (email) {
-      await db.user.upsert({
-        where: {
-          emailAddress: email,
-        },
-        update: {
-          imageUrl: user.imageUrl,
-          firstName: user.firstName,
-          lastName: user.lastName,
-        },
-        create: {
-          id: user.id,
-          emailAddress: email,
-          imageUrl: user.imageUrl,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          defaultChatProvider: "OPENAI",
-          defaultChatModel: "gpt-4o",
-          defaultEmbeddingProvider: "OPENAI",
-        },
-      });
-    }
-
-    const projectCount = await db.project.count({
-      where: {
-        userToProjects: { some: { userId: user.id } },
-        deletedAt: null,
-      },
-    });
-
-    if (projectCount === 0) {
-      return redirect("/create");
-    }
-
-    return redirect("/dashboard");
-  } catch (err) {
-    console.error("Sync user error:", err);
-    return redirect("/dashboard");
-  }
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center gap-3 text-sm">
+      {failed ? (
+        <>
+          <p role="alert">We couldn’t load your workspace.</p>
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              setFailed(false);
+              setAttempt((value) => value + 1);
+            }}
+          >
+            Try again
+          </button>
+        </>
+      ) : (
+        <p role="status">Opening your workspace…</p>
+      )}
+    </main>
+  );
 }

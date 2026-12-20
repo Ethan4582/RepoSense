@@ -1,15 +1,20 @@
 export const runtime = 'edge';
 import { auth, clerkClient } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
 import { db } from "~/server/db";
 
-export default async function SyncUserPage() {
+function redirectTo(destination: "/sign-in" | "/create" | "/dashboard") {
+  return new Response(null, {
+    status: 307,
+    headers: { Location: destination, "Cache-Control": "private, no-store" },
+  });
+}
+
+export async function GET() {
   const { userId } = await auth();
-  if (!userId) redirect("/sign-in");
+  if (!userId) return redirectTo("/sign-in");
 
-  let destination = "/dashboard";
+  let destination: "/create" | "/dashboard" = "/dashboard";
   try {
-
     const client = (await clerkClient()) as unknown as {
       users: {
         getUser: (id: string) => Promise<{
@@ -60,5 +65,5 @@ export default async function SyncUserPage() {
     console.error("Sync user error:", err);
   }
 
-  redirect(destination);
+  return redirectTo(destination);
 }
